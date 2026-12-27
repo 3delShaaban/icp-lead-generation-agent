@@ -1,0 +1,509 @@
+{
+  "name": "Best ICP Autonomous Agent (1820+ Exclusions)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "47be0fb5-64e2-478e-b420-1df696edebd5",
+      "name": "Daily 9AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -208,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ICP"
+        },
+        "options": {}
+      },
+      "id": "427e4f26-6e38-4dc3-9ae3-c6fdbb13e022",
+      "name": "1. Read ICP",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -16,
+        32
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Excluded_Companies"
+        },
+        "options": {}
+      },
+      "id": "4f272680-d56d-4aee-beb1-5a5756923f06",
+      "name": "2. Read 1820 Excluded",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        32
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "id": "99e0a8d5-7cda-41ac-85dc-7f3696b34771",
+      "name": "3. Read Existing Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        352,
+        32
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"leads\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"company_name\": { \"type\": \"string\" },\n          \"website\": { \"type\": \"string\" },\n          \"fit_score\": { \"type\": \"integer\" },\n          \"reason\": { \"type\": \"string\" },\n          \"decision_maker\": { \"type\": \"string\" },\n          \"message\": { \"type\": \"string\" },\n          \"outreach_status\": { \"type\": \"string\" }\n        },\n        \"required\": [\"company_name\", \"website\", \"fit_score\", \"reason\", \"decision_maker\", \"message\", \"outreach_status\"]\n      }\n    }\n  },\n  \"required\": [\"leads\"]\n}"
+      },
+      "id": "87591af1-2155-4ee9-8999-205acac7ffd5",
+      "name": "JSON Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "website"
+          ],
+          "schema": [
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fit_score",
+              "displayName": "fit_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision_maker",
+              "displayName": "decision_maker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "outreach_status",
+              "displayName": "outreach_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "94edf16f-9994-4760-9ed6-d6431c453983",
+      "name": "6. Save Unique Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search the web for B2B tech companies. Pass a search query string in q.",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "api_key"
+            },
+            {
+              "name": "query",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', `Search query keywords`, 'string') }}"
+            },
+            {
+              "name": "max_results",
+              "value": "={{ 10 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        848,
+        304
+      ],
+      "id": "60f98839-4665-44b8-96cb-30cf35d32174",
+      "name": "google_search"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Your mission is to generate exactly 10 NEW, unique companies matching my Best ICP.\n\n### MY BEST ICP & GOAL:\n- Base Search Query: {{ $('1. Read ICP').first().json.Search_Query }}\n- ICP Details: {{ $('1. Read ICP').first().json.ICP_Details }}\n- Target Market: {{ $('1. Read ICP').first().json.Target_Market }}\n- Company Size: {{ $('1. Read ICP').first().json.Company_Size }}\n- Target Titles: {{ $('1. Read ICP').first().json.Target_Titles }}\n- Target Industries: {{ $('1. Read ICP').first().json.Target_Industries }}\n- Excluded Segments: {{ $('1. Read ICP').first().json.Excluded_Segments }}\n- My Goal: {{ $('1. Read ICP').first().json.My_Goal }}\n\n### STRICTLY EXCLUDED COMPANIES (1,820+ KNOWN COMPANIES - DO NOT REPEAT ANY):\n- Excluded Names: {{ $('2. Read 1820 Excluded').all().map(i => i.json.Company_Name).filter(Boolean).join(', ') || 'None' }}\n- Previously Generated Lead Names: {{ $('3. Read Existing Leads').all().map(i => i.json.company_name).filter(Boolean).join(', ') || 'None' }}\n- Previously Generated Lead Websites: {{ $('3. Read Existing Leads').all().map(i => i.json.website).filter(Boolean).join(', ') || 'None' }}\n\n### EXECUTION RULES:\n1. Use `google_search` to discover real tech/IT companies matching the ICP.\n2. NEVER include any company whose name or domain matches the exclusion lists above.\n3. Exclude job boards, directories, and social platforms (LinkedIn, Clutch, Wuzzuf, Facebook, Wikipedia, GoodFirms, etc.).\n4. Run at most 3 searches using different Cairo/Egypt areas (New Cairo, Maadi, Smart Village, Nasr City) and stop searching once you have 10 strong, non-duplicate matches. Do NOT run more than 3 searches.\n5. Write a concise, natural 2-sentence outreach message tailored to a Hands-on Tech Founder (offering pre-tested developers via coding challenge, no CV screening, 1-role pilot). Set `outreach_status` to \"New\" for every row.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an autonomous B2B Lead Generation AI Agent. Your #1 rule is zero duplication: verify every candidate company name and domain against the provided exclusion lists before adding it. Return strictly valid JSON containing exactly 10 new leads.",
+          "maxIterations": 15
+        }
+      },
+      "id": "922837ae-c508-4127-9ba7-17ba688f68ec",
+      "name": "4. Best ICP AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        832,
+        32
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        624,
+        336
+      ],
+      "id": "ecde0da2-eee3-4d20-a9d2-daeeb86461cd",
+      "name": "OpenRouter Chat Model"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        608,
+        32
+      ],
+      "id": "f3013883-8c04-4e97-aafd-c0632fe1f586",
+      "name": "Aggregate Leads"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.leads",
+        "options": {}
+      },
+      "id": "09779d38-a886-4637-899a-3ca30fa75806",
+      "name": "5. Split Into 10 Rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Starts the pipeline every day at 9:00 AM. It can also be run manually for testing."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -128
+      ],
+      "id": "7aed2031-88d9-4eea-9f83-74646b0f82fc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Merges the rows from the three Google Sheets reads into ONE item. Without it, the AI Agent would run once per row (10+ times). Execute Once is enabled on the read nodes."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -128
+      ],
+      "id": "cbd48213-81ea-4d5c-af91-2a59482962c1",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Reads the ICP, the 1,820 excluded companies and the existing leads. Searches the web with google_search (max 2 calls per run), skips duplicates, scores each company against the ICP and writes a two-sentence outreach message."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -128
+      ],
+      "id": "07a9cacd-7120-440b-8e87-9733dcab1790",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "POST to the Tavily Search API. The query is defined by the agent, max_results is fixed to keep the run inside token limits. The api_key value is left empty in the exported file; paste your own Tavily key after import."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        448
+      ],
+      "id": "3700b8f1-8dbf-43ad-a65b-043b85c3a838",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "Enforces the 7-field schema (company_name, website, fit_score, reason, decision_maker, message, outreach_status). If the agent output does not match, the run stops before anything is written to the sheet."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        464
+      ],
+      "id": "e8d2478d-cd47-49e4-b774-64cd8ad7a370",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "Append or Update Row, matched on the website column, so the same company is never saved twice."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        -128
+      ],
+      "id": "7a96d90b-ad8e-47a7-abe0-f24eb7e9466d",
+      "name": "Sticky Note5"
+    }
+  ],
+  "connections": {
+    "Daily 9AM": {
+      "main": [
+        [
+          {
+            "node": "1. Read ICP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Read ICP": {
+      "main": [
+        [
+          {
+            "node": "2. Read 1820 Excluded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Read 1820 Excluded": {
+      "main": [
+        [
+          {
+            "node": "3. Read Existing Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Read Existing Leads": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "4. Best ICP AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "google_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "4. Best ICP AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Best ICP AI Agent": {
+      "main": [
+        [
+          {
+            "node": "5. Split Into 10 Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "4. Best ICP AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Leads": {
+      "main": [
+        [
+          {
+            "node": "4. Best ICP AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Split Into 10 Rows": {
+      "main": [
+        [
+          {
+            "node": "6. Save Unique Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": []
+}

@@ -24,4 +24,6 @@ Decision-maker names and company details are inferred from public search results
 
 Full details and test cases: [documentation](docs/documentation.pdf).
 
+▶️ [Watch the demo](https://drive.google.com/file/d/1sh2zxUWbDnCG_Ys_aMjOzC3omGGYstSl/view?usp=drive_link)
+
 **Author:** Adel Shaaban Abdelmohsen
